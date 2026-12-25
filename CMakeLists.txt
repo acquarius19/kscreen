@@ -58,21 +58,30 @@ find_package(KF6Screen ${PROJECT_DEP_VERSION} REQUIRED)
 find_package(Plasma ${PROJECT_DEP_VERSION} REQUIRED)
 find_package(PlasmaQuick ${PROJECT_DEP_VERSION} REQUIRED)
 
-find_package(LayerShellQt)
-set_package_properties(LayerShellQt PROPERTIES
-    DESCRIPTION "Layer shell Qt bindings"
-    URL "https://invent.kde.org/plasma/layer-shell-qt"
-    PURPOSE "Required for the screen selection osd"
-    TYPE REQUIRED
-)
+option(WITH_WAYLAND "Build Wayland-dependent components" OFF)
 
-find_package(Qt6WaylandClient COMPONENTS Private)
-find_package(WaylandProtocols 1.41)
-set_package_properties(WaylandProtocols PROPERTIES
-    TYPE REQUIRED
-    PURPOSE "Collection of Wayland protocols that add functionality not available in the Wayland core protocol"
-    URL "https://gitlab.freedesktop.org/wayland/wayland-protocols/"
-)
+if(WITH_WAYLAND)
+    find_package(LayerShellQt)
+    set_package_properties(LayerShellQt PROPERTIES
+        DESCRIPTION "Layer shell Qt bindings"
+        URL "https://invent.kde.org/plasma/layer-shell-qt"
+        PURPOSE "Required for the screen selection osd"
+        TYPE REQUIRED
+    )
+
+    find_package(Qt6WaylandClient COMPONENTS Private)
+    find_package(WaylandProtocols 1.41)
+    set_package_properties(WaylandProtocols PROPERTIES
+        TYPE REQUIRED
+        PURPOSE "Collection of Wayland protocols that add functionality not available in the Wayland core protocol"
+        URL "https://gitlab.freedesktop.org/wayland/wayland-protocols/"
+    )
+    add_compile_definitions(KSCREEN_WITH_WAYLAND=1)
+else()
+    set(LayerShellQt_FOUND FALSE)
+    set(Qt6WaylandClient_FOUND FALSE)
+    set(WaylandProtocols_FOUND FALSE)
+endif()
 
 ecm_find_qmlmodule(org.kde.kitemmodels REQUIRED)
 ecm_find_qmlmodule(org.kde.plasma.plasma5support REQUIRED)
@@ -87,7 +96,9 @@ add_subdirectory(osd)
 add_subdirectory(plasmoid)
 add_subdirectory(tests)
 add_subdirectory(console)
-add_subdirectory(hdrcalibrator)
+if(WITH_WAYLAND)
+    add_subdirectory(hdrcalibrator)
+endif()
 add_subdirectory(kscreenctl)
 
 # add clang-format target for all our real source files

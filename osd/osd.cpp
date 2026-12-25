@@ -9,7 +9,9 @@
 
 #include <KScreen/Mode>
 
+#ifdef KSCREEN_WITH_WAYLAND
 #include <LayerShellQt/Window>
+#endif
 
 #include <KWindowSystem>
 
@@ -66,11 +68,14 @@ void Osd::showActionSelector()
         QMetaObject::invokeMethod(m_osdActionSelector->rootObject(), "moveRight");
     }
 
-    auto layerWindow = LayerShellQt::Window::get(m_osdActionSelector.get());
-    layerWindow->setScope(QStringLiteral("on-screen-display"));
-    layerWindow->setLayer(LayerShellQt::Window::LayerOverlay);
-    layerWindow->setAnchors({});
-    layerWindow->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
+#ifdef KSCREEN_WITH_WAYLAND
+    if (auto layerWindow = LayerShellQt::Window::get(m_osdActionSelector.get())) {
+        layerWindow->setScope(QStringLiteral("on-screen-display"));
+        layerWindow->setLayer(LayerShellQt::Window::LayerOverlay);
+        layerWindow->setAnchors({});
+        layerWindow->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
+    }
+#endif
     m_osdActionSelector->setScreen(screen);
     m_osdActionSelector->setVisible(true);
 }
